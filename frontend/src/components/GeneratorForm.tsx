@@ -131,7 +131,7 @@ export function GeneratorForm({ value, onChange, onSubmit, loading }: GeneratorF
                   ? "e.g., Midnight Skyline (Synthwave Remix)"
                   : "e.g., Interstellar Docking Scene Breakdown"
               }
-              className="h-9 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-100 placeholder:text-neutral-500 transition-colors focus:border-neutral-600 focus:outline-none focus:ring-2 focus:ring-amber-500/15"
+              className="h-9 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-100 placeholder:text-neutral-500 transition-colors focus:border-neutral-600 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/20"
             />
           </div>
 
@@ -155,7 +155,7 @@ export function GeneratorForm({ value, onChange, onSubmit, loading }: GeneratorF
                   ? "Genre, mood, instruments, or the story behind the track."
                   : "Premise, format, key themes, or the standout scene."
               }
-              className="w-full resize-y rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm leading-5 text-neutral-100 placeholder:text-neutral-500 transition-colors focus:border-neutral-600 focus:outline-none focus:ring-2 focus:ring-amber-500/15"
+              className="w-full resize-y rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm leading-5 text-neutral-100 placeholder:text-neutral-500 transition-colors focus:border-neutral-600 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/20"
             />
           </div>
         </div>
@@ -194,7 +194,7 @@ export function GeneratorForm({ value, onChange, onSubmit, loading }: GeneratorF
             }
             placeholder="Or describe a custom tone"
             aria-label="Custom tone"
-            className="mt-2 h-8 w-full rounded-md border border-neutral-800 bg-neutral-950 px-2.5 text-xs text-neutral-100 placeholder:text-neutral-500 transition-colors focus:border-neutral-600 focus:outline-none focus:ring-2 focus:ring-amber-500/15"
+            className="mt-2 h-8 w-full rounded-md border border-neutral-800 bg-neutral-950 px-2.5 text-xs text-neutral-100 placeholder:text-neutral-500 transition-colors focus:border-neutral-600 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/20"
           />
         </div>
 
@@ -203,7 +203,7 @@ export function GeneratorForm({ value, onChange, onSubmit, loading }: GeneratorF
           <button
             type="submit"
             disabled={!canSubmit}
-            className="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-amber-500 px-4 text-sm font-semibold text-neutral-950 transition-colors hover:bg-amber-400 disabled:bg-neutral-800 disabled:text-neutral-500"
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-fuchsia-500 px-4 text-sm font-semibold text-neutral-950 transition-colors hover:bg-fuchsia-400 disabled:bg-neutral-800 disabled:text-neutral-500"
           >
             {loading ? (
               <>

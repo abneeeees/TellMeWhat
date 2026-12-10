@@ -19,7 +19,7 @@ export function HistorySidebar({
   onClearAll,
 }: HistorySidebarProps) {
   return (
-    <aside className="overflow-hidden rounded-lg border border-neutral-800 bg-neutral-900/40">
+    <aside className="overflow-hidden rounded-lg border border-neutral-800/80 bg-neutral-900/35 backdrop-blur-xl shadow-[0_0_0_1px_rgba(255,255,255,0.02)]">
       <div className="flex items-center justify-between gap-3 border-b border-neutral-800 px-5 py-3">
         <h2 className="text-sm font-semibold text-neutral-100">
           History

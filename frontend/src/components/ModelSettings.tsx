@@ -21,7 +21,7 @@ function TierBadge({ tier }: { tier: "free" | "paid" }) {
       className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${
         tier === "free"
           ? "border border-emerald-900/60 bg-emerald-950/40 text-emerald-300"
-          : "border border-amber-900/60 bg-amber-950/30 text-amber-300"
+          : "border border-fuchsia-900/60 bg-fuchsia-950/30 text-fuchsia-300"
       }`}
     >
       {tier}
@@ -34,7 +34,7 @@ function Label({ children }: { children: React.ReactNode }) {
 }
 
 const inputCls =
-  "h-8 w-full rounded-md border border-neutral-800 bg-neutral-950 px-2.5 text-xs text-neutral-100 placeholder:text-neutral-500 focus:border-neutral-600 focus:outline-none focus:ring-2 focus:ring-amber-500/15";
+  "h-8 w-full rounded-md border border-neutral-800 bg-neutral-950 px-2.5 text-xs text-neutral-100 placeholder:text-neutral-500 focus:border-neutral-600 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/20";
 
 export function ModelSettings({ value, onChange }: ModelSettingsProps) {
   const [open, setOpen] = useState(false);
@@ -67,11 +67,11 @@ export function ModelSettings({ value, onChange }: ModelSettingsProps) {
   }
 
   return (
-    <div className="overflow-hidden rounded-lg border border-neutral-800 bg-neutral-900/40">
+    <div className="overflow-hidden rounded-lg border border-neutral-800/80 bg-neutral-900/35 backdrop-blur-xl shadow-[0_0_0_1px_rgba(255,255,255,0.02)]">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between gap-3 px-5 py-3 text-left transition-colors hover:bg-neutral-900/70"
+        className="flex w-full items-center justify-between gap-3 px-5 py-3 text-left transition-colors hover:bg-neutral-900/60"
         aria-expanded={open}
       >
         <div className="flex items-center gap-2">
@@ -307,7 +307,7 @@ export function ModelSettings({ value, onChange }: ModelSettingsProps) {
                 type="button"
                 onClick={apply}
                 disabled={!dirty}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md bg-amber-500 px-3 text-xs font-semibold text-neutral-950 transition-colors hover:bg-amber-400 disabled:bg-neutral-800 disabled:text-neutral-500"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md bg-fuchsia-500 px-3 text-xs font-semibold text-neutral-950 transition-colors hover:bg-fuchsia-400 disabled:bg-neutral-800 disabled:text-neutral-500"
               >
                 Select model
               </button>

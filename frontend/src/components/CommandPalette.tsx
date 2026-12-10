@@ -87,7 +87,7 @@ export function CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-neutral-950/80 px-4 pt-[10vh]"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-neutral-950/80 backdrop-blur-xs px-4 pt-[10vh]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

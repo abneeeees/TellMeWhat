@@ -28,12 +28,12 @@
   }
 
   :where(button, a, input, textarea, select):focus-visible {
-    outline: 2px solid color-mix(in oklab, var(--color-amber-500) 55%, transparent);
+    outline: 2px solid color-mix(in oklab, var(--color-fuchsia-500) 55%, transparent);
     outline-offset: 2px;
   }
 
   ::selection {
-    background-color: color-mix(in oklab, var(--color-amber-500) 28%, transparent);
+    background-color: color-mix(in oklab, var(--color-fuchsia-500) 28%, transparent);
   }
 
   * {

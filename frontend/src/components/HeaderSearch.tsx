@@ -41,10 +41,10 @@ export function HeaderSearch({
 }: HeaderSearchProps) {
   const active = describeActiveText(modelConfig, health);
   return (
-    <header className="sticky top-0 z-30 border-b border-neutral-800 bg-neutral-950">
+    <header className="sticky top-0 z-30 border-b border-neutral-800/80 bg-neutral-950/70 backdrop-blur-xl supports-[backdrop-filter]:bg-neutral-950/55">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:px-6">
         <div className="flex shrink-0 items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-md border border-neutral-800 bg-neutral-900 text-amber-400">
+          <div className="flex h-8 w-8 items-center justify-center rounded-md border border-fuchsia-500/20 bg-fuchsia-500/10 text-fuchsia-400 shadow-[0_0_20px_-8px_rgba(217,70,239,0.6)]">
             <Sparkles className="h-4 w-4" />
           </div>
           <div className="hidden leading-tight sm:block">
@@ -78,12 +78,12 @@ export function HeaderSearch({
                 active.tone === "ok"
                   ? "bg-emerald-500"
                   : active.tone === "warn"
-                    ? "bg-amber-500"
+                    ? "bg-fuchsia-500"
                     : "bg-neutral-500"
               }`}
             />
             <span
-              className={`truncate ${active.tone === "warn" ? "text-amber-400" : "text-neutral-400"}`}
+              className={`truncate ${active.tone === "warn" ? "text-fuchsia-400" : "text-neutral-400"}`}
             >
               {active.label}
             </span>
