@@ -6,9 +6,18 @@ import { CommandPalette } from "@/components/CommandPalette";
 import { GeneratorForm } from "@/components/GeneratorForm";
 import { HeaderSearch } from "@/components/HeaderSearch";
 import { HistorySidebar } from "@/components/HistorySidebar";
+import { ModelSettings } from "@/components/ModelSettings";
 import { ResultsPanel } from "@/components/ResultsPanel";
 import { fetchHealth, generateContent } from "@/lib/api";
 import { clearAllLogs, deleteLog, loadLogs, saveLog } from "@/lib/storage";
+import { clearThumbnails, deleteThumbnailsForLog } from "@/lib/thumbnailStore";
+import {
+  DEFAULT_MODEL_CONFIG,
+  buildTextOverride,
+  loadModelConfig,
+  saveModelConfig,
+  type ModelConfig,
+} from "@/lib/modelConfig";
 import type {
   GenerateRequest,
   GenerateResponse,
@@ -33,12 +42,14 @@ export default function HomePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [health, setHealth] = useState<HealthStatus | null>(null);
+  const [modelConfig, setModelConfig] = useState<ModelConfig>(DEFAULT_MODEL_CONFIG);
 
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     setLogs(loadLogs());
+    setModelConfig(loadModelConfig());
     fetchHealth()
       .then(setHealth)
       .catch(() => setHealth(null));
@@ -58,15 +69,23 @@ export default function HomePage() {
   const handleGenerate = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const snapshot: GenerateRequest = {
+    const textOverride = buildTextOverride(modelConfig);
+    const request: GenerateRequest = {
       category: form.category,
       title: form.title.trim(),
       description: form.description.trim(),
       tone: form.tone.trim(),
+      ...(textOverride ? { text_model: textOverride } : {}),
+    };
+    const snapshot: GenerateRequest = {
+      category: request.category,
+      title: request.title,
+      description: request.description,
+      tone: request.tone,
     };
 
     try {
-      const generated = await generateContent(snapshot);
+      const generated = await generateContent(request);
       setActiveInput(snapshot);
       setResult(generated);
       const updated = saveLog(snapshot, generated);
@@ -77,7 +96,7 @@ export default function HomePage() {
     } finally {
       setLoading(false);
     }
-  }, [form]);
+  }, [form, modelConfig]);
 
   const handleSelectLog = useCallback((log: GenerationLog) => {
     setForm(log.input);
@@ -91,6 +110,7 @@ export default function HomePage() {
     (id: string) => {
       const updated = deleteLog(id);
       setLogs(updated);
+      void deleteThumbnailsForLog(id);
       if (activeLogId === id) {
         setActiveLogId(null);
       }
@@ -101,6 +121,7 @@ export default function HomePage() {
   const handleClearAll = useCallback(() => {
     setLogs(clearAllLogs());
     setActiveLogId(null);
+    void clearThumbnails();
   }, []);
 
   return (
@@ -113,6 +134,7 @@ export default function HomePage() {
         }}
         logsCount={logs.length}
         health={health}
+        modelConfig={modelConfig}
       />
 
       <main className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6">
@@ -140,6 +162,13 @@ export default function HomePage() {
 
         <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:items-start">
           <div className="space-y-5">
+            <ModelSettings
+              value={modelConfig}
+              onChange={(next) => {
+                setModelConfig(next);
+                saveModelConfig(next);
+              }}
+            />
             <GeneratorForm
               value={form}
               onChange={setForm}
@@ -155,7 +184,13 @@ export default function HomePage() {
             />
           </div>
 
-          <ResultsPanel input={activeInput} output={result} loading={loading} />
+          <ResultsPanel
+            logId={activeLogId}
+            input={activeInput}
+            output={result}
+            loading={loading}
+            modelConfig={modelConfig}
+          />
         </div>
       </main>
 

@@ -18,6 +18,12 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     openai_api_key: str = ""
     openai_base_url: str = ""
+    cloudflare_account_id: str = ""
+    cloudflare_api_token: str = ""
+    cloudflare_image_model: str = "@cf/leonardo/lucid-origin"
+    # Optional: call a custom Cloudflare Worker that returns image bytes (see worker.js).
+    cloudflare_image_worker_url: str = ""
+    cloudflare_image_worker_api_key: str = ""
     cors_origins: str = "http://localhost:3000"
 
     @property
@@ -25,7 +31,17 @@ class Settings(BaseSettings):
         """Return the configured model or the provider's sensible default."""
         if self.ai_model.strip():
             return self.ai_model.strip()
-        return "gemini-2.5-flash" if self.ai_provider == "gemini" else "gpt-4o-mini"
+        return "gemini-3.5-flash-lite" if self.ai_provider == "gemini" else "gpt-4o-mini"
+
+    @property
+    def resolved_image_model(self) -> str:
+        """Return the configured Workers AI image model or the default."""
+        return self.cloudflare_image_model.strip() or "@cf/leonardo/lucid-origin"
+
+    @property
+    def image_worker_configured(self) -> bool:
+        """Whether a custom image worker endpoint is configured."""
+        return bool(self.cloudflare_image_worker_url.strip())
 
     @property
     def is_configured(self) -> bool:

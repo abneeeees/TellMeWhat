@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 from app.config import Settings, get_settings
 from app.main import app, get_ai_provider_factory
 from app.providers.base import AIProvider, ProviderUpstreamError
-from app.schemas import GeneratedContent, ThumbnailIdea
+from app.schemas import GeneratedContent, ThumbnailIdea, ThumbnailResponse
 
 client = TestClient(app)
 
@@ -46,7 +46,9 @@ class FailingProvider(AIProvider):
 
 def test_health_unconfigured() -> None:
     app.dependency_overrides[get_settings] = lambda: Settings(
+        _env_file=None,
         ai_provider="gemini",
+        ai_model="",
         gemini_api_key="",
         openai_api_key="",
     )
@@ -57,7 +59,7 @@ def test_health_unconfigured() -> None:
         assert data == {
             "status": "ok",
             "provider": "gemini",
-            "model": "gemini-2.5-flash",
+            "model": "gemini-3.5-flash-lite",
             "configured": False,
         }
     finally:
@@ -65,7 +67,7 @@ def test_health_unconfigured() -> None:
 
 
 def test_generate_success_normalizes_hashtags() -> None:
-    app.dependency_overrides[get_ai_provider_factory] = lambda: (lambda: StubProvider())
+    app.dependency_overrides[get_ai_provider_factory] = lambda: (lambda override=None: StubProvider())
     try:
         res = client.post(
             "/api/generate",
@@ -109,7 +111,7 @@ def test_generate_missing_api_key_returns_503() -> None:
 
 
 def test_generate_upstream_error_returns_502() -> None:
-    app.dependency_overrides[get_ai_provider_factory] = lambda: (lambda: FailingProvider())
+    app.dependency_overrides[get_ai_provider_factory] = lambda: (lambda override=None: FailingProvider())
     try:
         res = client.post(
             "/api/generate",
@@ -136,4 +138,69 @@ def test_generate_rejects_blank_fields() -> None:
             "tone": "Chill",
         },
     )
+    assert res.status_code == 422
+
+
+THUMBNAIL_PAYLOAD = {
+    "input": {
+        "category": "music",
+        "title": "Midnight Skyline",
+        "description": "A moody synthwave track built for late-night drives.",
+        "tone": "Cinematic",
+    },
+    "idea": {
+        "text_overlay": "NEON NIGHTS",
+        "visual_concept": "Wet asphalt reflecting a magenta skyline.",
+    },
+}
+
+
+def test_thumbnail_requires_cloudflare_credentials() -> None:
+    app.dependency_overrides[get_settings] = lambda: Settings(
+        cloudflare_image_worker_url="",
+        cloudflare_account_id="",
+        cloudflare_api_token="",
+        _env_file=None,
+    )
+    try:
+        res = client.post("/api/thumbnails", json=THUMBNAIL_PAYLOAD)
+        assert res.status_code == 503
+        assert "Missing Cloudflare image credentials" in res.json()["detail"]
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_thumbnail_success(monkeypatch) -> None:
+    async def fake_generate(payload, settings: Settings) -> ThumbnailResponse:
+        return ThumbnailResponse(
+            image="data:image/png;base64,AAAA",
+            mime_type="image/png",
+            provider="cloudflare",
+            model=settings.resolved_image_model,
+        )
+
+    monkeypatch.setattr("app.main.generate_thumbnail", fake_generate)
+    app.dependency_overrides[get_settings] = lambda: Settings(
+        cloudflare_account_id="test-account",
+        cloudflare_api_token="test-token",
+        cloudflare_image_model="@cf/leonardo/lucid-origin",
+    )
+    try:
+        res = client.post("/api/thumbnails", json=THUMBNAIL_PAYLOAD)
+        assert res.status_code == 200
+        data = res.json()
+        assert data["image"] == "data:image/png;base64,AAAA"
+        assert data["mime_type"] == "image/png"
+        assert data["provider"] == "cloudflare"
+        assert data["model"] == "@cf/leonardo/lucid-origin"
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_thumbnail_rejects_blank_idea() -> None:
+    payload = {
+        **THUMBNAIL_PAYLOAD,
+        "idea": {"text_overlay": "   ", "visual_concept": "Neon skyline."},
+    }
+    res = client.post("/api/thumbnails", json=payload)
     assert res.status_code == 422

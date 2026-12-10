@@ -2,7 +2,7 @@
   "name": "moondeves",
   "private": true,
   "scripts": {
-    "dev": "concurrently -k -n backend,frontend -c blue,yellow \"cd backend && .venv/bin/uvicorn app.main:app --reload --port 8000\" \"cd frontend && bun run dev\"",
+    "dev": "concurrently -k -n backend,frontend -c blue,yellow \"cd backend && .venv/bin/uvicorn app.main:app --reload --reload-include .env --port 8000\" \"cd frontend && bun run dev\"",
     "prepare": "husky",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

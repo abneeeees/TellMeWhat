@@ -4,10 +4,22 @@ from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import Settings, get_settings
+from app.images import (
+    ThumbnailGenerationError,
+    ThumbnailNotConfiguredError,
+    generate_thumbnail,
+)
 from app.prompts import build_prompts
 from app.providers import build_provider
 from app.providers.base import AIProvider, ProviderConfigError, ProviderUpstreamError
-from app.schemas import GenerateRequest, GenerateResponse, HealthResponse
+from app.schemas import (
+    GenerateRequest,
+    GenerateResponse,
+    HealthResponse,
+    TextModelConfig,
+    ThumbnailRequest,
+    ThumbnailResponse,
+)
 
 app = FastAPI(
     title="MoonDevs Idea Machine API",
@@ -27,9 +39,9 @@ app.add_middleware(
 
 def get_ai_provider_factory(
     settings: Settings = Depends(get_settings),
-) -> Callable[[], AIProvider]:
+) -> Callable[[TextModelConfig | None], AIProvider]:
     """Return a lazy factory so request body validation runs before credential checks."""
-    return lambda: build_provider(settings)
+    return lambda override=None: build_provider(settings, override)
 
 
 @app.get("/api/health", response_model=HealthResponse)
@@ -46,11 +58,11 @@ def health_check(settings: Settings = Depends(get_settings)) -> HealthResponse:
 @app.post("/api/generate", response_model=GenerateResponse)
 async def generate_content(
     payload: GenerateRequest,
-    provider_factory: Callable[[], AIProvider] = Depends(get_ai_provider_factory),
+    provider_factory: Callable[[TextModelConfig | None], AIProvider] = Depends(get_ai_provider_factory),
 ) -> GenerateResponse:
     """Generate YouTube titles, description, hashtags, tags, and creator assets."""
     try:
-        provider = provider_factory()
+        provider = provider_factory(payload.text_model)
     except ProviderConfigError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -70,3 +82,23 @@ async def generate_content(
         provider=provider.provider_name,
         model=provider.model_name,
     )
+
+
+@app.post("/api/thumbnails", response_model=ThumbnailResponse)
+async def generate_thumbnail_image(
+    payload: ThumbnailRequest,
+    settings: Settings = Depends(get_settings),
+) -> ThumbnailResponse:
+    """Generate one 16:9 thumbnail image from a saved thumbnail direction."""
+    try:
+        return await generate_thumbnail(payload, settings)
+    except ThumbnailNotConfiguredError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
+    except ThumbnailGenerationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=str(exc),
+        ) from exc

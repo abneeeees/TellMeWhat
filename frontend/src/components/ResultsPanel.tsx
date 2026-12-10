@@ -16,13 +16,17 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { CopyButton } from "@/components/CopyButton";
+import { ThumbnailCard } from "@/components/ThumbnailCard";
 import { formatEverythingForCopy } from "@/lib/clipboard";
+import { buildImageOverride, type ModelConfig } from "@/lib/modelConfig";
 import type { GenerateRequest, GenerateResponse } from "@/types/content";
 
 interface ResultsPanelProps {
+  logId: string | null;
   input: GenerateRequest | null;
   output: GenerateResponse | null;
   loading: boolean;
+  modelConfig: ModelConfig;
 }
 
 function SectionHeader({
@@ -45,7 +49,8 @@ function SectionHeader({
   );
 }
 
-export function ResultsPanel({ input, output, loading }: ResultsPanelProps) {
+export function ResultsPanel({ logId, input, output, loading, modelConfig }: ResultsPanelProps) {
+  const imageOverride = buildImageOverride(modelConfig);
   if (loading) {
     return (
       <div
@@ -193,7 +198,7 @@ export function ResultsPanel({ input, output, loading }: ResultsPanelProps) {
       </div>
 
       <section className="p-5">
-        <SectionHeader icon={ImageIcon} title="Thumbnail direction">
+        <SectionHeader icon={ImageIcon} title="Thumbnails">
           <CopyButton
             text={output.thumbnail_ideas
               .map((t, i) => `${i + 1}. [${t.text_overlay}] — ${t.visual_concept}`)
@@ -202,12 +207,16 @@ export function ResultsPanel({ input, output, loading }: ResultsPanelProps) {
             ariaLabel="Copy thumbnail direction"
           />
         </SectionHeader>
-        <div className="grid gap-4 md:grid-cols-3">
-          {output.thumbnail_ideas.map((idea) => (
-            <div key={idea.text_overlay} className="min-w-0">
-              <p className="text-sm font-medium text-neutral-100">{idea.text_overlay}</p>
-              <p className="mt-1 text-xs leading-5 text-neutral-400">{idea.visual_concept}</p>
-            </div>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {output.thumbnail_ideas.map((idea, index) => (
+            <ThumbnailCard
+              key={`${logId ?? "draft"}-${index}-${idea.text_overlay}`}
+              logId={logId}
+              input={input}
+              idea={idea}
+              index={index}
+              imageOverride={imageOverride}
+            />
           ))}
         </div>
       </section>

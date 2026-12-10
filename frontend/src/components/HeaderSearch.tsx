@@ -2,15 +2,44 @@
 
 import { Search, Sparkles } from "lucide-react";
 import type { HealthStatus } from "@/types/content";
+import type { ModelConfig } from "@/lib/modelConfig";
+import { TEXT_MODELS } from "@/lib/modelConfig";
 
 interface HeaderSearchProps {
   query: string;
   onOpenPalette: (initialQuery?: string) => void;
   logsCount: number;
   health: HealthStatus | null;
+  modelConfig: ModelConfig;
 }
 
-export function HeaderSearch({ query, onOpenPalette, logsCount, health }: HeaderSearchProps) {
+function describeActiveText(
+  config: ModelConfig,
+  health: HealthStatus | null,
+): { label: string; tone: "ok" | "warn" | "muted" } {
+  if (config.text.provider === "server") {
+    if (!health) return { label: "Backend offline", tone: "muted" };
+    if (!health.configured) return { label: `${health.provider} key missing`, tone: "warn" };
+    return { label: `${health.provider} · ${health.model} (server)`, tone: "ok" };
+  }
+  const provider = config.text.provider;
+  const options = TEXT_MODELS[provider];
+  const model = config.text.model || options[0]?.id || "model";
+  const hasKey = Boolean(config.text.apiKey.trim());
+  return {
+    label: `${provider} · ${model}${hasKey ? "" : " (key missing)"}`,
+    tone: hasKey ? "ok" : "warn",
+  };
+}
+
+export function HeaderSearch({
+  query,
+  onOpenPalette,
+  logsCount,
+  health,
+  modelConfig,
+}: HeaderSearchProps) {
+  const active = describeActiveText(modelConfig, health);
   return (
     <header className="sticky top-0 z-30 border-b border-neutral-800 bg-neutral-950">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:px-6">
@@ -19,8 +48,7 @@ export function HeaderSearch({ query, onOpenPalette, logsCount, health }: Header
             <Sparkles className="h-4 w-4" />
           </div>
           <div className="hidden leading-tight sm:block">
-            <h1 className="text-sm font-semibold tracking-tight text-neutral-100">IdeaMachine</h1>
-            <p className="text-[11px] text-neutral-400">Music &amp; film packaging</p>
+            <h1 className="text-xl font-semibold tracking-tight text-neutral-100">TellMeWhat?</h1>
           </div>
         </div>
 
@@ -38,40 +66,28 @@ export function HeaderSearch({ query, onOpenPalette, logsCount, health }: Header
                   : "Search saved packages")}
             </span>
             <kbd className="hidden h-5 items-center rounded border border-neutral-800 bg-neutral-950 px-1.5 font-mono text-[10px] text-neutral-400 sm:inline-flex">
-              ⌘K
+              ctrl + K
             </kbd>
           </button>
         </div>
 
         <div className="hidden shrink-0 items-center md:flex">
-          {health ? (
+          <span className="inline-flex max-w-64 items-center gap-1.5 text-xs" title={active.label}>
             <span
-              className="inline-flex max-w-[200px] items-center gap-1.5 text-xs"
-              title={
-                health.configured
-                  ? `Connected to ${health.provider} (${health.model})`
-                  : `Missing API key for ${health.provider} in backend/.env`
-              }
+              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                active.tone === "ok"
+                  ? "bg-emerald-500"
+                  : active.tone === "warn"
+                    ? "bg-amber-500"
+                    : "bg-neutral-500"
+              }`}
+            />
+            <span
+              className={`truncate ${active.tone === "warn" ? "text-amber-400" : "text-neutral-400"}`}
             >
-              <span
-                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                  health.configured ? "bg-emerald-500" : "bg-amber-500"
-                }`}
-              />
-              <span
-                className={`truncate ${health.configured ? "text-neutral-400" : "text-amber-400"}`}
-              >
-                {health.configured
-                  ? `${health.provider} · ${health.model}`
-                  : `${health.provider} key missing`}
-              </span>
+              {active.label}
             </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 text-xs text-neutral-400">
-              <span className="h-1.5 w-1.5 rounded-full bg-neutral-500" />
-              Backend offline
-            </span>
-          )}
+          </span>
         </div>
       </div>
     </header>

@@ -1,4 +1,4 @@
-# IdeaMachine — AI Content Generator for Music & Film
+# TellMeWhat? — AI Content Generator for Music & Film
 
 An AI-powered YouTube content idea generator built with **Next.js** (frontend) and **FastAPI** (backend). No database or authentication required — generation logs are stored locally in `localStorage` and searchable via a global searchbar (`Cmd/Ctrl + K`).
 
@@ -9,7 +9,7 @@ An AI-powered YouTube content idea generator built with **Next.js** (frontend) a
   - 5 YouTube title options
   - Ready-to-paste YouTube description
   - Hashtags & comma-separated SEO video tags
-  - 3 Thumbnail text overlays + visual concepts
+  - 3 thumbnail directions with one-click 16:9 AI image generation (Cloudflare Workers AI)
   - Opening hook (first 5–10s) & pinned comment idea
   - Target audience & content angles
 - **One-Click Copy Everything** (plus per-item and per-section copy buttons).
@@ -24,6 +24,9 @@ An AI-powered YouTube content idea generator built with **Next.js** (frontend) a
 cd backend
 cp .env.example .env
 # Edit .env to set AI_PROVIDER=gemini (with GEMINI_API_KEY) or AI_PROVIDER=openai (with OPENAI_API_KEY)
+# Thumbnail image generation uses Cloudflare:
+# - Option A: set CLOUDFLARE_IMAGE_WORKER_URL (+ CLOUDFLARE_IMAGE_WORKER_API_KEY) for a custom worker
+# - Option B: set CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN for Workers AI REST API
 
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt

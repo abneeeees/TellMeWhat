@@ -1,4 +1,10 @@
-import type { GenerateRequest, GenerateResponse, HealthStatus } from "@/types/content";
+import type {
+  GenerateRequest,
+  GenerateResponse,
+  HealthStatus,
+  ThumbnailRequest,
+  ThumbnailResponse,
+} from "@/types/content";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
 
@@ -35,4 +41,17 @@ export async function generateContent(payload: GenerateRequest): Promise<Generat
     throw new Error(await parseErrorDetail(res));
   }
   return (await res.json()) as GenerateResponse;
+}
+
+export async function generateThumbnail(payload: ThumbnailRequest): Promise<ThumbnailResponse> {
+  const res = await fetch(`${API_BASE}/api/thumbnails`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  if (!res.ok) {
+    throw new Error(await parseErrorDetail(res));
+  }
+  return (await res.json()) as ThumbnailResponse;
 }
