@@ -42,4 +42,9 @@ bun install
 bun dev
 ```
 
+### After Installation and setup from the root
+```bash
+bun run dev
+```
+
 Open `http://localhost:3000`.
