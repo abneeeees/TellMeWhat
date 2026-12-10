@@ -1,0 +1,172 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { AlertCircle } from "lucide-react";
+import { CommandPalette } from "@/components/CommandPalette";
+import { GeneratorForm } from "@/components/GeneratorForm";
+import { HeaderSearch } from "@/components/HeaderSearch";
+import { HistorySidebar } from "@/components/HistorySidebar";
+import { ResultsPanel } from "@/components/ResultsPanel";
+import { fetchHealth, generateContent } from "@/lib/api";
+import { clearAllLogs, deleteLog, loadLogs, saveLog } from "@/lib/storage";
+import type {
+  GenerateRequest,
+  GenerateResponse,
+  GenerationLog,
+  HealthStatus,
+} from "@/types/content";
+
+const DEFAULT_FORM: GenerateRequest = {
+  category: "music",
+  title: "",
+  description: "",
+  tone: "Cinematic",
+};
+
+export default function HomePage() {
+  const [form, setForm] = useState<GenerateRequest>(DEFAULT_FORM);
+  const [activeInput, setActiveInput] = useState<GenerateRequest | null>(null);
+  const [result, setResult] = useState<GenerateResponse | null>(null);
+  const [activeLogId, setActiveLogId] = useState<string | null>(null);
+
+  const [logs, setLogs] = useState<GenerationLog[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [health, setHealth] = useState<HealthStatus | null>(null);
+
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    setLogs(loadLogs());
+    fetchHealth()
+      .then(setHealth)
+      .catch(() => setHealth(null));
+  }, []);
+
+  useEffect(() => {
+    function handleGlobalShortcut(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    }
+    window.addEventListener("keydown", handleGlobalShortcut);
+    return () => window.removeEventListener("keydown", handleGlobalShortcut);
+  }, []);
+
+  const handleGenerate = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    const snapshot: GenerateRequest = {
+      category: form.category,
+      title: form.title.trim(),
+      description: form.description.trim(),
+      tone: form.tone.trim(),
+    };
+
+    try {
+      const generated = await generateContent(snapshot);
+      setActiveInput(snapshot);
+      setResult(generated);
+      const updated = saveLog(snapshot, generated);
+      setLogs(updated);
+      setActiveLogId(updated[0]?.id ?? null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong generating content.");
+    } finally {
+      setLoading(false);
+    }
+  }, [form]);
+
+  const handleSelectLog = useCallback((log: GenerationLog) => {
+    setForm(log.input);
+    setActiveInput(log.input);
+    setResult(log.output);
+    setActiveLogId(log.id);
+    setError(null);
+  }, []);
+
+  const handleDeleteLog = useCallback(
+    (id: string) => {
+      const updated = deleteLog(id);
+      setLogs(updated);
+      if (activeLogId === id) {
+        setActiveLogId(null);
+      }
+    },
+    [activeLogId],
+  );
+
+  const handleClearAll = useCallback(() => {
+    setLogs(clearAllLogs());
+    setActiveLogId(null);
+  }, []);
+
+  return (
+    <div className="min-h-dvh">
+      <HeaderSearch
+        query={searchQuery}
+        onOpenPalette={(initialQuery) => {
+          if (typeof initialQuery === "string") setSearchQuery(initialQuery);
+          setPaletteOpen(true);
+        }}
+        logsCount={logs.length}
+        health={health}
+      />
+
+      <main className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6">
+        <div className="border-b border-neutral-800 pb-5">
+          <h1 className="text-lg font-semibold tracking-tight text-neutral-100">
+            Content workspace
+          </h1>
+          <p className="mt-1 text-sm text-neutral-400">
+            Package a single Music or Film video: titles, copy, tags, and thumbnail direction.
+          </p>
+        </div>
+
+        {error && (
+          <div
+            role="alert"
+            className="mt-5 flex items-start gap-2.5 rounded-md border border-rose-900/60 bg-rose-950/30 px-3 py-2.5"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-rose-200">Generation failed</p>
+              <p className="mt-0.5 break-words text-xs leading-5 text-rose-300/80">{error}</p>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:items-start">
+          <div className="space-y-5">
+            <GeneratorForm
+              value={form}
+              onChange={setForm}
+              onSubmit={handleGenerate}
+              loading={loading}
+            />
+            <HistorySidebar
+              logs={logs}
+              activeLogId={activeLogId}
+              onSelect={handleSelectLog}
+              onDelete={handleDeleteLog}
+              onClearAll={handleClearAll}
+            />
+          </div>
+
+          <ResultsPanel input={activeInput} output={result} loading={loading} />
+        </div>
+      </main>
+
+      <CommandPalette
+        open={paletteOpen}
+        query={searchQuery}
+        onQueryChange={setSearchQuery}
+        logs={logs}
+        onClose={() => setPaletteOpen(false)}
+        onSelectLog={handleSelectLog}
+      />
+    </div>
+  );
+}
