@@ -6,7 +6,9 @@ import type {
   ThumbnailResponse,
 } from "@/types/content";
 
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
+// Default to same-origin so Vercel rewrites /api/* to the backend service.
+// For local dev without rewrites, set NEXT_PUBLIC_API_URL=http://localhost:8000.
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
 
 async function parseErrorDetail(res: Response): Promise<string> {
   try {
