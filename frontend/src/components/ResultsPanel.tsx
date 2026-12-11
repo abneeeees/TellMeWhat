@@ -15,6 +15,7 @@ import {
   Zap,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { useEffect, useState } from "react";
 import { CopyButton } from "@/components/CopyButton";
 import { ThumbnailCard } from "@/components/ThumbnailCard";
 import { formatEverythingForCopy } from "@/lib/clipboard";
@@ -51,6 +52,12 @@ function SectionHeader({
 
 export function ResultsPanel({ logId, input, output, loading, modelConfig }: ResultsPanelProps) {
   const imageOverride = buildImageOverride(modelConfig);
+  const [transitionKey, setTransitionKey] = useState(0);
+
+  useEffect(() => {
+    if (!output) return;
+    setTransitionKey((k) => k + 1);
+  }, [logId, output]);
   if (loading) {
     return (
       <div
@@ -97,7 +104,10 @@ export function ResultsPanel({ logId, input, output, loading, modelConfig }: Res
   const CategoryIcon = input.category === "music" ? Music : Film;
 
   return (
-    <div className="divide-y divide-neutral-800 overflow-hidden rounded-lg border border-neutral-800 bg-neutral-900/40">
+    <div
+      key={transitionKey}
+      className="divide-y divide-neutral-800 overflow-hidden rounded-lg border border-neutral-800 bg-neutral-900/40 motion-safe:animate-[soft-pop_260ms_cubic-bezier(0.22,1,0.36,1)]"
+    >
       <div className="flex flex-wrap items-start justify-between gap-4 p-5">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-400">

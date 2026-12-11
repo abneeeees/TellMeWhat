@@ -24,6 +24,7 @@ import type {
   GenerationLog,
   HealthStatus,
 } from "@/types/content";
+import { Reveal } from "@/components/Reveal";
 
 const DEFAULT_FORM: GenerateRequest = {
   category: "music",
@@ -138,19 +139,23 @@ export default function HomePage() {
       />
 
       <main className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6">
-        <div className="border-b border-neutral-800 pb-5">
-          <h1 className="text-lg font-semibold tracking-tight text-neutral-100">
-            Content workspace
-          </h1>
-          <p className="mt-1 text-sm text-neutral-400">
-            Package a single Music or Film video: titles, copy, tags, and thumbnail direction.
-          </p>
-        </div>
-
+        <Reveal>
+          <div className="flex flex-col gap-4 border-b border-neutral-800/80 pb-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h1 className="text-2xl font-semibold tracking-tight text-neutral-100 sm:text-3xl">
+                Turn an idea into a ready-to-publish package
+              </h1>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-400">
+                Generate titles, descriptions, tags, hooks, and thumbnail direction for Music or
+                Film content.
+              </p>
+            </div>
+          </div>
+        </Reveal>
         {error && (
           <div
             role="alert"
-            className="mt-5 flex items-start gap-2.5 rounded-md border border-rose-900/60 bg-rose-950/30 px-3 py-2.5"
+            className="mt-5 flex items-start gap-2.5 rounded-md border border-rose-900/60 bg-rose-950/30 px-3 py-2.5 motion-safe:animate-[fade-up_220ms_ease-out]"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
             <div className="min-w-0">
@@ -159,39 +164,48 @@ export default function HomePage() {
             </div>
           </div>
         )}
-
-        <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:items-start">
-          <div className="space-y-5">
-            <ModelSettings
-              value={modelConfig}
-              onChange={(next) => {
-                setModelConfig(next);
-                saveModelConfig(next);
-              }}
-            />
-            <GeneratorForm
-              value={form}
-              onChange={setForm}
-              onSubmit={handleGenerate}
-              loading={loading}
-            />
-            <HistorySidebar
-              logs={logs}
-              activeLogId={activeLogId}
-              onSelect={handleSelectLog}
-              onDelete={handleDeleteLog}
-              onClearAll={handleClearAll}
-            />
+        <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] lg:items-start">
+          <div className="space-y-5 lg:sticky lg:top-20">
+            <Reveal delay={40}>
+              <ModelSettings
+                value={modelConfig}
+                onChange={(next) => {
+                  setModelConfig(next);
+                  saveModelConfig(next);
+                }}
+              />
+            </Reveal>
+            <Reveal delay={90}>
+              <GeneratorForm
+                value={form}
+                onChange={setForm}
+                onSubmit={handleGenerate}
+                loading={loading}
+              />
+            </Reveal>
           </div>
 
-          <ResultsPanel
-            logId={activeLogId}
-            input={activeInput}
-            output={result}
-            loading={loading}
-            modelConfig={modelConfig}
-          />
-        </div>
+          <div className="space-y-5">
+            <Reveal delay={130}>
+              <ResultsPanel
+                logId={activeLogId}
+                input={activeInput}
+                output={result}
+                loading={loading}
+                modelConfig={modelConfig}
+              />
+            </Reveal>
+            <Reveal delay={170}>
+              <HistorySidebar
+                logs={logs}
+                activeLogId={activeLogId}
+                onSelect={handleSelectLog}
+                onDelete={handleDeleteLog}
+                onClearAll={handleClearAll}
+              />
+            </Reveal>
+          </div>
+        </div>{" "}
       </main>
 
       <CommandPalette

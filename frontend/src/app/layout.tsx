@@ -2,9 +2,15 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "IdeaMachine — AI YouTube Generator for Music & Film",
+  title: "TellMeWhat? — AI Content Package Generator",
   description:
-    "Generate YouTube titles, descriptions, hashtags, SEO tags, thumbnails, and hooks for Music and Film topics.",
+    "Generate titles, descriptions, hashtags, SEO tags, thumbnail directions, and hooks for Music and Film content.",
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "32x32" },
+    ],
+  },
 };
 
 export default function RootLayout({

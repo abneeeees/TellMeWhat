@@ -47,8 +47,10 @@ export function HistorySidebar({
             return (
               <div
                 key={log.id}
-                className={`group flex items-center gap-1 rounded-md pr-1 transition-colors ${
-                  isActive ? "bg-neutral-800/70" : "hover:bg-neutral-900"
+                className={`group flex items-center gap-1 rounded-md pr-1 transition-all duration-200 ease-out ${
+                  isActive
+                    ? "bg-neutral-800/70 shadow-[inset_2px_0_0_0_rgba(217,70,239,0.7)]"
+                    : "hover:translate-x-0.5 hover:bg-neutral-900/80"
                 }`}
               >
                 <button
@@ -58,9 +60,13 @@ export function HistorySidebar({
                   className="flex min-w-0 flex-1 items-start gap-2.5 px-2.5 py-2 text-left"
                 >
                   {log.input.category === "music" ? (
-                    <Music className="mt-0.5 h-3.5 w-3.5 shrink-0 text-neutral-500" />
+                    <Music
+                      className={`mt-0.5 h-3.5 w-3.5 shrink-0 transition-colors duration-200 ${isActive ? "text-fuchsia-400/80" : "text-neutral-500 group-hover:text-neutral-400"}`}
+                    />
                   ) : (
-                    <Film className="mt-0.5 h-3.5 w-3.5 shrink-0 text-neutral-500" />
+                    <Film
+                      className={`mt-0.5 h-3.5 w-3.5 shrink-0 transition-colors duration-200 ${isActive ? "text-fuchsia-400/80" : "text-neutral-500 group-hover:text-neutral-400"}`}
+                    />
                   )}
                   <span className="min-w-0 flex-1">
                     <span

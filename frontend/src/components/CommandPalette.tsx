@@ -25,7 +25,10 @@ export function CommandPalette({
   const [categoryFilter, setCategoryFilter] = useState<"all" | Category>("all");
   const [toneFilter, setToneFilter] = useState<string>("all");
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [rendered, setRendered] = useState(open);
+  const [visible, setVisible] = useState(open);
   const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   const availableTones = useMemo(() => {
     const seen = new Set<string>();
@@ -42,14 +45,31 @@ export function CommandPalette({
 
   useEffect(() => {
     if (open) {
+      setRendered(true);
       setSelectedIndex(0);
-      window.setTimeout(() => inputRef.current?.focus(), 10);
+      const t = window.setTimeout(() => setVisible(true), 10);
+      const f = window.setTimeout(() => inputRef.current?.focus(), 40);
+      return () => {
+        window.clearTimeout(t);
+        window.clearTimeout(f);
+      };
     }
+    setVisible(false);
+    const t = window.setTimeout(() => setRendered(false), 180);
+    return () => window.clearTimeout(t);
   }, [open]);
 
   useEffect(() => {
     setSelectedIndex(0);
   }, [query, categoryFilter, toneFilter]);
+
+  useEffect(() => {
+    if (!open) return;
+    const el = listRef.current?.querySelector(
+      `[data-index="${selectedIndex}"]`,
+    ) as HTMLElement | null;
+    el?.scrollIntoView({ block: "nearest" });
+  }, [selectedIndex, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -83,11 +103,11 @@ export function CommandPalette({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [open, filtered, selectedIndex, onClose, onSelectLog]);
 
-  if (!open) return null;
+  if (!rendered) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-neutral-950/80 backdrop-blur-xs px-4 pt-[10vh]"
+      className={`fixed inset-0 z-50 flex items-start justify-center px-4 pt-[10vh] transition-all duration-200 ease-out ${visible ? "bg-neutral-950/70 backdrop-blur-sm" : "bg-neutral-950/0 backdrop-blur-0"}`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -96,7 +116,7 @@ export function CommandPalette({
         role="dialog"
         aria-modal="true"
         aria-label="Search saved generation logs"
-        className="w-full max-w-xl overflow-hidden rounded-lg border border-neutral-800 bg-neutral-900 shadow-xl"
+        className={`w-full max-w-xl overflow-hidden rounded-lg border border-neutral-700/80 bg-neutral-900/80 shadow-2xl backdrop-blur-2xl transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${visible ? "translate-y-0 scale-100 opacity-100" : "-translate-y-2 scale-[0.98] opacity-0"}`}
       >
         <div className="flex h-12 items-center gap-2.5 border-b border-neutral-800 px-4">
           <Search className="h-4 w-4 shrink-0 text-neutral-500" />
@@ -163,7 +183,7 @@ export function CommandPalette({
           )}
         </div>
 
-        <div className="max-h-80 overflow-y-auto p-2">
+        <div ref={listRef} className="max-h-80 overflow-y-auto p-2">
           {filtered.length === 0 ? (
             <p className="px-2 py-10 text-center text-sm text-neutral-400">
               {logs.length === 0
@@ -176,25 +196,34 @@ export function CommandPalette({
               return (
                 <button
                   key={log.id}
+                  data-index={idx}
                   type="button"
                   onMouseEnter={() => setSelectedIndex(idx)}
                   onClick={() => {
                     onSelectLog(log);
                     onClose();
                   }}
-                  className={`flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-left transition-colors ${
-                    active ? "bg-neutral-800" : "hover:bg-neutral-800/60"
+                  className={`group flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-left transition-all duration-150 ease-out ${
+                    active
+                      ? "translate-x-0.5 bg-neutral-800/90 shadow-[inset_2px_0_0_0_rgba(217,70,239,0.75)]"
+                      : "hover:bg-neutral-800/50"
                   }`}
                 >
                   {log.input.category === "music" ? (
-                    <Music className="h-3.5 w-3.5 shrink-0 text-neutral-500" />
+                    <Music
+                      className={`h-3.5 w-3.5 shrink-0 transition-colors duration-150 ${active ? "text-fuchsia-400/80" : "text-neutral-500"}`}
+                    />
                   ) : (
-                    <Film className="h-3.5 w-3.5 shrink-0 text-neutral-500" />
+                    <Film
+                      className={`h-3.5 w-3.5 shrink-0 transition-colors duration-150 ${active ? "text-fuchsia-400/80" : "text-neutral-500"}`}
+                    />
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="truncate text-sm text-neutral-200">{log.input.title}</span>
-                      <span className="shrink-0 rounded border border-neutral-700 px-1.5 py-px text-[10px] text-neutral-400">
+                      <span
+                        className={`shrink-0 rounded border px-1.5 py-px text-[10px] transition-colors duration-150 ${active ? "border-neutral-600 text-neutral-300" : "border-neutral-700 text-neutral-400"}`}
+                      >
                         {log.input.tone}
                       </span>
                     </div>
@@ -202,12 +231,12 @@ export function CommandPalette({
                       {log.output.titles[0] || log.input.description}
                     </p>
                   </div>
-                  {active && (
-                    <span className="flex shrink-0 items-center gap-1 text-[11px] text-neutral-400">
-                      Open
-                      <CornerDownLeft className="h-3 w-3" />
-                    </span>
-                  )}
+                  <span
+                    className={`flex shrink-0 items-center gap-1 text-[11px] text-neutral-400 transition-all duration-150 ${active ? "translate-x-0 opacity-100" : "-translate-x-1 opacity-0"}`}
+                  >
+                    Open
+                    <CornerDownLeft className="h-3 w-3" />
+                  </span>
                 </button>
               );
             })

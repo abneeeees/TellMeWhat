@@ -35,11 +35,10 @@ interface GeneratorFormProps {
   loading: boolean;
 }
 
-function StepHeading({ step, title }: { step: string; title: string }) {
+function StepHeading({ title }: { title: string }) {
   return (
     <div className="mb-2 flex items-baseline justify-between gap-3">
       <h3 className="text-sm font-medium text-neutral-200">{title}</h3>
-      <span className="font-mono text-[11px] text-neutral-500">{step}</span>
     </div>
   );
 }
@@ -83,39 +82,39 @@ export function GeneratorForm({ value, onChange, onSubmit, loading }: GeneratorF
 
       <div className="space-y-5 p-5">
         <div>
-          <StepHeading step="01" title="Category" />
+          <StepHeading title="Category" />
           <div className="grid grid-cols-2 gap-1 rounded-md border border-neutral-800 bg-neutral-950 p-1">
-            <button
-              type="button"
-              onClick={() => onChange({ ...value, category: "music" })}
-              aria-pressed={value.category === "music"}
-              className={`flex items-center justify-center gap-2 rounded px-3 py-1.5 text-sm font-medium transition-colors ${
-                value.category === "music"
-                  ? "bg-neutral-800 text-neutral-100"
-                  : "text-neutral-400 hover:text-neutral-200"
-              }`}
-            >
-              <Music className="h-4 w-4" />
-              Music
-            </button>
-            <button
-              type="button"
-              onClick={() => onChange({ ...value, category: "film" })}
-              aria-pressed={value.category === "film"}
-              className={`flex items-center justify-center gap-2 rounded px-3 py-1.5 text-sm font-medium transition-colors ${
-                value.category === "film"
-                  ? "bg-neutral-800 text-neutral-100"
-                  : "text-neutral-400 hover:text-neutral-200"
-              }`}
-            >
-              <Film className="h-4 w-4" />
-              Film
-            </button>
+            {(
+              [
+                ["music", Music, "Music"],
+                ["film", Film, "Film"],
+              ] as const
+            ).map(([cat, Icon, label]) => {
+              const active = value.category === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => onChange({ ...value, category: cat })}
+                  aria-pressed={active}
+                  className={`flex items-center justify-center gap-2 rounded px-3 py-1.5 text-sm font-medium transition-all duration-200 ease-out ${
+                    active
+                      ? "bg-neutral-800 text-neutral-100"
+                      : "text-neutral-400 hover:text-neutral-200"
+                  }`}
+                >
+                  <Icon
+                    className={`h-4 w-4 transition-transform duration-200 ${active ? "scale-110" : ""}`}
+                  />
+                  {label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
         <div className="space-y-3">
-          <StepHeading step="02" title="Topic" />
+          <StepHeading title="Topic" />
           <div>
             <label htmlFor="topic-title" className="mb-1.5 block text-xs text-neutral-400">
               {value.category === "music" ? "Song or track name" : "Film or video topic"}
@@ -131,7 +130,7 @@ export function GeneratorForm({ value, onChange, onSubmit, loading }: GeneratorF
                   ? "e.g., Midnight Skyline (Synthwave Remix)"
                   : "e.g., Interstellar Docking Scene Breakdown"
               }
-              className="h-9 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-100 placeholder:text-neutral-500 transition-colors focus:border-neutral-600 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/20"
+              className="h-9 w-full rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-100 placeholder:text-neutral-500 transition-colors focus:border-neutral-600 focus:outline-none"
             />
           </div>
 
@@ -155,13 +154,13 @@ export function GeneratorForm({ value, onChange, onSubmit, loading }: GeneratorF
                   ? "Genre, mood, instruments, or the story behind the track."
                   : "Premise, format, key themes, or the standout scene."
               }
-              className="w-full resize-y rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm leading-5 text-neutral-100 placeholder:text-neutral-500 transition-colors focus:border-neutral-600 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/20"
+              className="w-full resize-y rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm leading-5 text-neutral-100 placeholder:text-neutral-500 transition-colors focus:border-neutral-600 focus:outline-none"
             />
           </div>
         </div>
 
         <div>
-          <StepHeading step="03" title="Tone" />
+          <StepHeading title="Tone" />
           <div className="flex flex-wrap gap-1.5">
             {TONE_PRESETS.map((preset) => {
               const active = value.tone === preset;
@@ -171,10 +170,10 @@ export function GeneratorForm({ value, onChange, onSubmit, loading }: GeneratorF
                   type="button"
                   onClick={() => onChange({ ...value, tone: preset })}
                   aria-pressed={active}
-                  className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                  className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-all duration-200 ease-out ${
                     active
-                      ? "border-neutral-600 bg-neutral-800 text-neutral-100"
-                      : "border-neutral-800 bg-transparent text-neutral-400 hover:border-neutral-700 hover:text-neutral-200"
+                      ? "scale-[1.02] border-neutral-600 bg-neutral-800 text-neutral-100"
+                      : "border-neutral-800 bg-transparent text-neutral-400 hover:-translate-y-px hover:border-neutral-700 hover:text-neutral-200"
                   }`}
                 >
                   {preset}
@@ -199,11 +198,11 @@ export function GeneratorForm({ value, onChange, onSubmit, loading }: GeneratorF
         </div>
 
         <div className="space-y-2.5 border-t border-neutral-800 pt-4">
-          <StepHeading step="04" title="Generate" />
+          <StepHeading title="Generate" />
           <button
             type="submit"
             disabled={!canSubmit}
-            className="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-fuchsia-500 px-4 text-sm font-semibold text-neutral-950 transition-colors hover:bg-fuchsia-400 disabled:bg-neutral-800 disabled:text-neutral-500"
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-fuchsia-500 px-4 text-sm font-semibold text-neutral-950 transition-all duration-200 hover:-translate-y-px hover:bg-fuchsia-400 active:translate-y-0 disabled:translate-y-0 disabled:bg-neutral-800 disabled:text-neutral-500 disabled:shadow-none"
           >
             {loading ? (
               <>
@@ -217,9 +216,6 @@ export function GeneratorForm({ value, onChange, onSubmit, loading }: GeneratorF
               </>
             )}
           </button>
-          <p className="text-[11px] leading-5 text-neutral-400">
-            Results are saved locally in this browser.
-          </p>
         </div>
       </div>
     </form>
